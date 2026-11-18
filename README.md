@@ -4,7 +4,7 @@ The Secrets Manager Service Broker makes it easy to secure credentials used by a
 
  This service broker supports both [CyberArk Secrets Manager, Self-Hosted](https://www.cyberark.com/products/secrets-manager-self-hosted/) and [Secrets Manager Open Source](https://www.conjur.org/). You need a Secrets Manager, Self-Hosted or Conjur OSS installation accessible by Cloud Foundry in order to use the Secrets Manager Service Broker.
 
-The Secrets Manager Service Broker is an implementation of the [Open Service Broker API](https://www.openservicebrokerapi.org/) (version 2.13).
+The Secrets Manager Service Broker is an implementation of the [Open Service Broker API](https://www.openservicebrokerapi.org/) (version 2.15).
 
 ## Table of Contents
 
@@ -315,8 +315,9 @@ For instructions on installing and using the Secrets Manager Buildpack, please [
 
     ##### Organization and Space Groups
 
-    For VMWare Tanzu Application Service (TAS) or Pivotal Cloud Foundry (PCF)
-    2.0+, when the service broker is provisioned in a space, it automatically
+    For Elastic Application Runtime (EAR) for Tanzu Platform, VMware Tanzu
+    Application Service (TAS), or Pivotal Cloud Foundry (PCF) 2.0+, when the
+    service broker is provisioned in a space, it automatically
     creates policy branches and groups for the org and space. [See below](#permit-org-space)
     for more information on using these org and space groups to permit access to
     secrets in Secrets Manager.
@@ -366,7 +367,7 @@ For instructions on installing and using the Secrets Manager Buildpack, please [
     all applications in a space, or to create a Secrets Manager identity for each application
     separately.
 
-    In TAS or PCF version 2.0+, when the service broker creates the identity for your application
+    In EAR, TAS, or PCF version 2.0+, when the service broker creates the identity for your application
     in Secrets Manager, it automatically adds it to a Secrets Manager Group representing the `Organization`
     and `Space` where the application is deployed. These groups may be used to control secret
     access at the org or space level, rather than the application host itself.
@@ -478,7 +479,7 @@ For instructions on installing and using the Secrets Manager Buildpack, please [
     credentials in the application's environment, and might look something like
     `host/cf/prod/0299a19d-7de4-4e98-89f6-372ac7c0521f`.
 
-    > **NOTE**: In TAS or PCF version 2.0+, the host identity includes the
+    > **NOTE**: In EAR, TAS, or PCF version 2.0+, the host identity includes the
     > Organization and Space GUIDs in the Host identity, for example:
 
     `host/cf/prod/cbd7a05a-b304-42a9-8f66-6827ae6f78a1/8bf39f4a-ebde-437b-9c38-3d234b80631a/c363669e-e43b-40b9-b650-493d3bdb4663`

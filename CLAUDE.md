@@ -29,7 +29,7 @@ Container image build is defined in `Dockerfile` (multi-stage, `CGO_ENABLED=0`) 
 - **Integration tests** use the `integration` build tag and live alongside unit tests as `*_integration_test.go` files in `internal/http`, `internal/servicebroker`, and `pkg/conjur`. Run with `go test -tags=integration ./...`.
 - **Local dev loop (recommended for iterating):** `tilt up` — starts a containerized Conjur + broker + Postgres, volume-mounts source so code changes are picked up live, and auto-runs unit/integration tests via `local_resource(name='tests', cmd='./scripts/test.sh')`.
 - **Containerized integration tests (no local Tilt/KinD needed):** `./scripts/test_integration.sh` — builds `Dockerfile.integration` and runs `tilt ci` inside Docker against a KinD cluster.
-- **E2E tests** (`test/e2e/`, own Go module) run against Tanzu VMs in the Jenkins pipeline only; not practically runnable locally, and the "End-to-End testing" stage is currently commented out in `Jenkinsfile`.
+- **E2E tests** (`test/e2e/`, own Go module) run against a Tanzu EAR 10.4 environment in the Jenkins pipeline only; not practically runnable locally. The "End-to-End testing" stage runs only when a build is started with the `RUN_E2E_TESTS` parameter ticked (default off). The tests deploy their own Conjur and PostgreSQL as CF apps (`test/e2e/entrypoint.sh`).
 - `test/integration` and `test/e2e` are each **separate Go modules** (own `go.mod`/`go.sum`, own Go version directive) — `go build ./...` / `go test ./...` from the repo root will not include them, and bumping the Go version has to be done in all four `go.mod` files (root, `test/integration`, `test/e2e`, `test/e2e/sample-app`) plus the Docker base images (`Dockerfile`, `Dockerfile.tools`, `Dockerfile.integration`, `scripts/Dockerfile.test`, `test/e2e/Dockerfile.test`) to stay consistent.
 
 ## Configuration / Authentication
@@ -58,7 +58,7 @@ Other notable config:
 - `configs/manifest.yml` — Cloud Foundry `cf push` manifest for the broker app itself.
 - `dev/` — Tilt dev-environment dependencies (Conjur server/client containers, Postgres).
 - `test/integration/` — standalone Go module with Gherkin-style feature-driven integration tests against a real Conjur instance.
-- `test/e2e/` — standalone Go module with end-to-end tests against a full CF/Tanzu deployment (pipeline stage currently disabled — see Test section above).
+- `test/e2e/` — standalone Go module with end-to-end tests against a full CF/Tanzu deployment (pipeline stage runs only on demand via `RUN_E2E_TESTS` — see Test section above).
 - `scripts/` — build, test, release, and container-image helper scripts used by CI (`Jenkinsfile`) and Tilt. `scripts/utils`' `go_version` helper reads the `go` directive out of a module's `go.mod` (pass the module dir explicitly, e.g. for `test/e2e`) so Docker build args stay in sync with each module's pinned Go version.
 - `Dockerfile` / `Dockerfile.integration` / `Dockerfile.tools` — runtime image, integration-test-runner image, and tooling image respectively.
 

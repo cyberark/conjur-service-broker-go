@@ -2,9 +2,11 @@ ARG BUILDER_IMAGE_VERSION=1.27-alpine
 
 FROM golang:${BUILDER_IMAGE_VERSION}
 
+ARG SYS_DOMAIN
 RUN apk add curl && \
-    curl --location --silent "https://packages.cloudfoundry.org/stable?release=linux64-binary&version=v8&source=github" | \
-    tar -zx -C /usr/local/bin
+    curl -o /tmp/cf10.tar.gz "https://cli-updates.${SYS_DOMAIN}/tanzu_cf_cli/cf10-cli-linux-amd64.tar.gz" && \
+    tar -xzf /tmp/cf10.tar.gz -C /usr/local/bin && \
+    rm /tmp/cf10.tar.gz
 
 WORKDIR /opt/e2e
 
@@ -22,5 +24,6 @@ RUN update-ca-certificates
 COPY go.* .
 
 COPY . .
+RUN chmod +x entrypoint.sh
 
-CMD ["go", "test", "--timeout", "30m"]
+CMD ["./entrypoint.sh"]

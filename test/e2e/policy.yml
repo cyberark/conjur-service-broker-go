@@ -1,0 +1,16 @@
+- !policy
+  id: pcf
+  body:
+    - !host
+      id: service-broker
+      annotations:
+        platform: cloudfoundry
+    - !permit
+      role: !host service-broker
+      privileges: [ read ]
+      resource: !host service-broker
+    - !policy
+      id: ci
+      owner: !host service-broker
+- !policy
+  id: app

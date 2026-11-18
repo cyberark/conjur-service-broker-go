@@ -3,7 +3,7 @@ ARG BASE_IMAGE_VERSION=1.36.1
 ARG VERSION=dev
 
 FROM golang:${BUILDER_IMAGE_VERSION} as builder
-RUN apk add --no-cache upx
+RUN apk add --no-cache libgcc libstdc++ upx
 
 # On CyberArk dev laptops, golang dependencies are downloaded
 # with a corporate proxy in the middle. For these connections

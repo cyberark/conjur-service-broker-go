@@ -112,12 +112,25 @@ func (c *cf) installServiceBroker(ctx context.Context, enableSpaceHostIdentity b
 }
 
 func (c *cf) envs(enableSpaceHostIdentity bool, apiKey string) map[string]string {
+	cfApplianceURL := c.cfg.ConjurApplianceURL
+	cfSSLCert := sslCert(c.cfg.ConjurApplianceURL)
+	if c.cfg.ConjurCFApplianceURL != "" {
+		cfApplianceURL = c.cfg.ConjurCFApplianceURL
+		switch {
+		case strings.HasPrefix(cfApplianceURL, "http://"):
+			// Plain HTTP — no TLS, no SSL cert needed.
+			cfSSLCert = ""
+		case cfApplianceURL != c.cfg.ConjurApplianceURL:
+			// Different HTTPS endpoint: fetch the cert for the override URL.
+			cfSSLCert = sslCert(cfApplianceURL)
+		}
+	}
 	return map[string]string{
 		"SECURITY_USER_NAME":     c.cfg.ServiceBrokerUser,
 		"SECURITY_USER_PASSWORD": c.cfg.ServiceBrokerPassword,
 		"CONJUR_ACCOUNT":         c.cfg.ConjurAccount,
-		"CONJUR_APPLIANCE_URL":   c.cfg.ConjurApplianceURL,
-		"CONJUR_SSL_CERTIFICATE": sslCert(c.cfg.ConjurApplianceURL),
+		"CONJUR_APPLIANCE_URL":   cfApplianceURL,
+		"CONJUR_SSL_CERTIFICATE": cfSSLCert,
 		"CONJUR_POLICY":          c.cfg.ConjurPolicy,
 		"CONJUR_AUTHN_LOGIN":     c.cfg.ConjurServiceBrokerUser,
 		"CONJUR_AUTHN_API_KEY":   apiKey,

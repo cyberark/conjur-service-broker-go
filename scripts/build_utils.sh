@@ -19,9 +19,11 @@ function retrieve_cyberark_ca_cert() {
 	# The certificate file must have the .crt extension to be imported
 	# by `update-ca-certificates`.
 	if command -v security &>/dev/null; then
-		security find-certificate \
-			-a -c "CyberArk Enterprise Root CA" \
-			-p >build_ca_certificate/cyberark_root.crt
+		{
+			security find-certificate -a -c "CyberArk Root CA" -p
+			security find-certificate -a -c "CyberArk Enterprise Root CA" -p
+			security find-certificate -a -c "PANW Enterprise Root CA" -p
+		} >build_ca_certificate/cyberark_root.crt
 	fi
 }
 

@@ -57,7 +57,15 @@ pipeline {
   options {
     timestamps()
     buildDiscarder(logRotator(numToKeepStr: '30'))
-    timeout(time: 30, unit: 'MINUTES')
+    timeout(time: 1, unit: 'HOURS')
+  }
+
+  parameters {
+    booleanParam(
+      name: 'RUN_E2E_TESTS',
+      defaultValue: false,
+      description: 'Run end-to-end tests against a provisioned EAR 10.4 environment. Provisioning the environment can take several hours.'
+    )
   }
 
   environment {
@@ -203,23 +211,32 @@ pipeline {
 
     stage('End to end test while scanning') {
       parallel {
-        // stage('End-to-End testing') {
-        //   steps {
-        //     script {
-        //       allocateTas(infrapool, 'isv_ci_tas_srt_5_0')
-        //       infrapool.agentSh './test/e2e/test.sh'
-        //       infrapool.agentStash name: 'e2e-test-results', includes: 'test/e2e/reports/junit.xml'
-        //     }
-        //   }
+        stage('End-to-End testing') {
+          when {
+            expression { params.RUN_E2E_TESTS }
+          }
+          options {
+            timeout(time: 1, unit: 'HOURS')
+          }
+          agent none
+          steps {
+            script {
+              allocateTas(infrapool, 'isv_ci_tas_srt_10_4')
+              waitForTas(infrapool)
 
-        //   post {
-        //     always {
-        //       destroyTas(infrapool)
-        //       unstash 'e2e-test-results'
-        //       junit 'test/e2e/reports/junit.xml'
-        //     }
-        //   }
-        // }
+              infrapool.agentSh './test/e2e/test.sh'
+              infrapool.agentStash name: 'e2e-test-results', includes: 'test/e2e/reports/junit.xml'
+            }
+          }
+
+          post {
+            always {
+              destroyTas(infrapool)
+              unstash 'e2e-test-results'
+              junit 'test/e2e/reports/junit.xml'
+            }
+          }
+        }
 
         stage("Scan container images for fixable issues") {
           steps {
