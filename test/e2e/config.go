@@ -14,6 +14,7 @@ type cfg struct {
 	ConjurServiceBrokerUser string `env:"PCF_CONJUR_SERVICE_BROKER_USERNAME" envDefault:"host/pcf/service-broker"`
 	ConjurAPIKey            string `env:"PCF_CONJUR_API_KEY,notEmpty"`
 	ConjurPolicy            string `env:"PCF_CONJUR_POLICY" envDefault:"pcf/ci"`
+	ConjurCFApplianceURL    string `env:"PCF_CONJUR_CF_APPLIANCE_URL"`
 
 	// Service Broker
 	ServiceBrokerUser     string `env:"SB_BASIC_AUTH_USER" envDefault:"sb_user"`

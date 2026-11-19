@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"net"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/lucasepe/codename"
 )
@@ -40,9 +42,19 @@ func sslCert(conjurURL string) string {
 	if uri.Scheme != "https" {
 		return ""
 	}
-	conn, err := tls.Dial("tcp", uri.Host+":443", &tls.Config{
-		InsecureSkipVerify: true,
-	}) // #nosec G402 this needs to get the self-signed certificate to inject it to conjur client configuration
+	// Use a finite dial timeout so that an unreachable Conjur host fails fast
+	// rather than hanging for the OS TCP-connect timeout (~2 min on Linux).
+	// Use uri.Hostname()+":"+port so a non-standard port in the URL is respected.
+	port := uri.Port()
+	if port == "" {
+		port = "443"
+	}
+	conn, err := tls.DialWithDialer(
+		&net.Dialer{Timeout: 15 * time.Second},
+		"tcp",
+		uri.Hostname()+":"+port,
+		&tls.Config{InsecureSkipVerify: true}, // #nosec G402 this needs to get the self-signed certificate to inject it to conjur client configuration
+	)
 	if err != nil {
 		return ""
 	}

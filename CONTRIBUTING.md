@@ -76,10 +76,13 @@ CLIs to be installed locally.
 
 ### End-to-End (E2E) Integration Testing
 
-End-to-End testing is automatically triggered during pipeline. <br>
-It is not supported and possibly not impossible to run these locally due to infrastructure dependencies.
+End-to-End testing is **not** run automatically. In Jenkins, start a build with the `RUN_E2E_TESTS`
+parameter ticked (it defaults to off). <br>
+It is not supported to run these locally due to infrastructure dependencies.
 
-E2E integration tests are being executed in Tanzu virtual machine based on binary that is built during Jenkins pipeline.
+E2E integration tests are executed against a Tanzu EAR 10.4 environment that the pipeline provisions
+(which can take several hours), using the binary built during the Jenkins pipeline. The tests deploy
+their own Conjur and PostgreSQL as CF apps, so no external Conjur is needed.
 
 ## Releases
 
