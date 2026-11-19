@@ -6,11 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-## [1.3.7] - 2026-11-17
-
-### Security
-- Updated Go to 1.27.3.
-- Updated conjur-api-go to v0.17.1.
+## [1.3.8] - 2026-11-20
 
 ### Changed
 - Updated CI pipeline to use Elastic Application Runtime (EAR) 10.4 (`isv_ci_tas_srt_10_4`)
@@ -18,6 +14,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   `cflinuxfs3` has been removed.
 - Updated end-to-end test Docker image to fetch the Tanzu CF CLI v10 from the foundation's
   own update server (`cli-updates.<sys_domain>`), replacing the previously bundled CF CLI v8.
+
+## [1.3.7] - 2026-11-17
+
+### Security
+- Updated Go to 1.27.3.
+- Updated conjur-api-go to v0.17.1.
 
 ## [1.3.6] - 2026-10-09
 
